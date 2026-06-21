@@ -1,0 +1,389 @@
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+.app{display:flex;height:760px;border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-lg);overflow:hidden;background:var(--color-background-primary)}
+.sidebar{width:220px;border-right:0.5px solid var(--color-border-tertiary);display:flex;flex-direction:column;background:var(--color-background-secondary);flex-shrink:0;overflow-y:auto}
+.sidebar-logo{padding:16px 14px 10px;border-bottom:0.5px solid var(--color-border-tertiary)}
+.sidebar-logo h1{font-weight:500;color:var(--color-text-primary)}
+.sidebar-logo p{color:var(--color-text-secondary);margin-top:2px}
+.nav-item{display:flex;align-items:center;gap:8px;padding:9px 12px;cursor:pointer;color:var(--color-text-secondary);border-radius:6px;margin:2px 6px;line-height:1.2;word-break:break-word}
+.nav-item:hover{background:var(--color-background-primary);color:var(--color-text-primary)}
+.nav-item.active{background:var(--color-background-primary);color:var(--color-text-primary);font-weight:500}
+.nav-item i{flex-shrink:0}
+.nav-section{padding:8px 14px 3px;color:var(--color-text-tertiary);letter-spacing:.04em;text-transform:uppercase;font-weight:500}
+.sidebar-footer{padding:10px;border-top:0.5px solid var(--color-border-tertiary)}
+.tog-row{display:flex;align-items:center;gap:8px;color:var(--color-text-secondary)}
+.tog{width:30px;height:17px;background:#3B6D11;border-radius:9px;position:relative;cursor:pointer;flex-shrink:0}
+.tog::after{content:'';position:absolute;width:13px;height:13px;background:#fff;border-radius:50%;top:2px;left:15px}
+.main{flex:1;display:flex;flex-direction:column;overflow:hidden;min-width:0}
+.topbar{display:flex;align-items:center;justify-content:space-between;padding:12px 16px;border-bottom:0.5px solid var(--color-border-tertiary);flex-shrink:0}
+.topbar-title{font-weight:500;color:var(--color-text-primary)}
+.btn{padding:6px 12px;border:0.5px solid var(--color-border-secondary);border-radius:var(--border-radius-md);cursor:pointer;background:var(--color-background-primary);color:var(--color-text-primary);display:inline-flex;align-items:center;gap:5px}
+.btn:hover{background:var(--color-background-secondary)}
+.btn.primary{background:#3B6D11;color:#EAF3DE;border-color:#3B6D11}
+.btn.primary:hover{background:#27500A}
+.content{flex:1;overflow-y:auto;padding:14px 16px}
+.panel{display:none}
+.panel.active{display:block}
+.event-card{border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-lg);padding:13px;margin-bottom:10px;background:var(--color-background-primary);position:relative}
+.badge{display:inline-flex;align-items:center;gap:4px;padding:3px 8px;border-radius:20px;font-weight:500;margin-bottom:7px}
+.badge.meeting{background:#E6F1FB;color:#0C447C}
+.badge.birthday{background:#FBEAF0;color:#72243E}
+.badge.reminder{background:#FAEEDA;color:#633806}
+.badge.plan{background:#EAF3DE;color:#27500A}
+.badge.note{background:#EEEDFE;color:#3C3489}
+.event-caption{margin-top:6px;border-top:0.5px solid var(--color-border-tertiary);padding-top:6px;line-height:1.5}
+.event-meta{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.notif-dot{position:absolute;top:13px;right:13px;width:7px;height:7px;border-radius:50%;background:#3B6D11}
+.ev-actions{display:flex;gap:6px;margin-top:8px}
+.ev-actions button{padding:4px 9px;border:0.5px solid var(--color-border-tertiary);border-radius:6px;cursor:pointer;background:var(--color-background-secondary);color:var(--color-text-secondary)}
+.ev-actions button:hover{background:var(--color-background-primary);color:var(--color-text-primary)}
+.stats-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:14px}
+.stat-card{background:var(--color-background-secondary);border-radius:var(--border-radius-md);padding:10px;text-align:center}
+.stat-val{font-size:20px;font-weight:500;color:var(--color-text-primary)}
+.stat-lbl{color:var(--color-text-secondary);margin-top:1px}
+.banner{background:#EAF3DE;border:0.5px solid #C0DD97;border-radius:var(--border-radius-md);padding:9px 12px;color:#27500A;display:flex;align-items:center;gap:7px;margin-bottom:12px}
+.sec-lbl{font-weight:500;color:var(--color-text-secondary);text-transform:uppercase;letter-spacing:.04em;margin:14px 0 7px}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.fg{display:flex;flex-direction:column;gap:5px}
+.fg.full{grid-column:1/-1}
+.fg label{color:var(--color-text-secondary);font-weight:500}
+.fg input,.fg select,.fg textarea{border:0.5px solid var(--color-border-secondary);border-radius:var(--border-radius-md);padding:7px 9px;background:var(--color-background-primary);color:var(--color-text-primary);font-family:inherit}
+.fg textarea{resize:vertical;min-height:60px}
+.type-pills{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+.tp{padding:5px 12px;border:0.5px solid var(--color-border-secondary);border-radius:20px;cursor:pointer;color:var(--color-text-secondary);background:var(--color-background-primary)}
+.tp.sel{border-color:#3B6D11;background:#EAF3DE;color:#27500A;font-weight:500}
+.form-actions{display:flex;gap:8px;justify-content:flex-end;margin-top:14px}
+.toast{background:#3B6D11;color:#EAF3DE;padding:9px 14px;border-radius:var(--border-radius-md);display:none;align-items:center;gap:7px;margin-top:12px}
+.style-panel{border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-lg);padding:14px;background:var(--color-background-primary)}
+.srow{display:flex;align-items:center;justify-content:space-between;padding:8px 0;border-bottom:0.5px solid var(--color-border-tertiary);gap:10px}
+.srow:last-child{border-bottom:none}
+.srow label{color:var(--color-text-primary);font-weight:500;flex-shrink:0}
+.srow .ctrl{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.swatch{width:20px;height:20px;border-radius:50%;cursor:pointer;border:2px solid transparent;flex-shrink:0}
+.swatch.active{border-color:var(--color-text-primary)}
+.preview-box{border:0.5px solid var(--color-border-secondary);border-radius:var(--border-radius-md);padding:14px;margin-top:12px;background:var(--color-background-secondary);overflow:auto}
+.cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:2px;margin-bottom:12px}
+.cal-head{text-align:center;font-weight:500;color:var(--color-text-tertiary);padding:5px 0}
+.cal-cell{min-height:32px;padding:3px;border-radius:5px;cursor:pointer;display:flex;flex-direction:column;align-items:center}
+.cal-cell:hover{background:var(--color-background-secondary)}
+.day-num{color:var(--color-text-secondary);line-height:1}
+.cal-cell.today .day-num{background:#3B6D11;color:#fff;border-radius:50%;width:20px;height:20px;display:flex;align-items:center;justify-content:center}
+.cal-cell.other .day-num{color:var(--color-text-tertiary)}
+.dot-row{display:flex;gap:2px;margin-top:2px}
+.dot{width:4px;height:4px;border-radius:50%}
+.empty{text-align:center;padding:30px 20px;color:var(--color-text-tertiary)}
+</style>
+
+<div class="app" id="app">
+  <div class="sidebar" id="sidebar">
+    <div class="sidebar-logo">
+      <h1 id="logoTitle"><i class="ti ti-calendar-event" aria-hidden="true"></i> Planner</h1>
+      <p id="logoSub">Smart scheduler</p>
+    </div>
+    <div style="padding:6px 0" id="navArea">
+      <div class="nav-section" id="ns1">Views</div>
+      <div class="nav-item active" id="ni-dashboard" onclick="showPanel('dashboard',this)"><i class="ti ti-layout-dashboard" aria-hidden="true"></i><span>Dashboard</span></div>
+      <div class="nav-item" id="ni-calendar" onclick="showPanel('calendar',this)"><i class="ti ti-calendar" aria-hidden="true"></i><span>Calendar</span></div>
+      <div class="nav-item" id="ni-events" onclick="showPanel('events',this)"><i class="ti ti-list" aria-hidden="true"></i><span>All events</span></div>
+      <div class="nav-item" id="ni-add" onclick="showPanel('add',this)"><i class="ti ti-plus" aria-hidden="true"></i><span>Add new</span></div>
+      <div class="nav-item" id="ni-style" onclick="showPanel('style',this)"><i class="ti ti-palette" aria-hidden="true"></i><span>Style & fonts</span></div>
+      <div class="nav-section" id="ns2">Filter</div>
+      <div class="nav-item" id="ni-meeting" onclick="filterEvents('meeting',this)"><i class="ti ti-users" aria-hidden="true"></i><span>Meetings</span></div>
+      <div class="nav-item" id="ni-plan" onclick="filterEvents('plan',this)"><i class="ti ti-map" aria-hidden="true"></i><span>Plans</span></div>
+      <div class="nav-item" id="ni-birthday" onclick="filterEvents('birthday',this)"><i class="ti ti-gift" aria-hidden="true"></i><span>Birthdays</span></div>
+      <div class="nav-item" id="ni-note" onclick="filterEvents('note',this)"><i class="ti ti-notes" aria-hidden="true"></i><span>Notes</span></div>
+      <div class="nav-item" id="ni-reminder" onclick="filterEvents('reminder',this)"><i class="ti ti-bell" aria-hidden="true"></i><span>Reminders</span></div>
+    </div>
+    <div class="sidebar-footer">
+      <div class="tog-row"><div class="tog" id="notifTog" onclick="toggleNotif()"></div><span id="togLabel">24h reminders</span></div>
+    </div>
+  </div>
+
+  <div class="main">
+    <div class="topbar">
+      <span class="topbar-title" id="panelTitle">Dashboard</span>
+      <button class="btn primary" id="newBtn" onclick="showPanel('add',null)"><i class="ti ti-plus" aria-hidden="true"></i> New event</button>
+    </div>
+    <div class="content">
+
+      <div class="panel active" id="panel-dashboard">
+        <div class="banner" id="banner"><i class="ti ti-bell-ringing" style="font-size:15px;flex-shrink:0" aria-hidden="true"></i><span id="bannerText">Loading…</span></div>
+        <div class="stats-grid">
+          <div class="stat-card"><div class="stat-val" id="sTotal">0</div><div class="stat-lbl" id="lTotal">Total</div></div>
+          <div class="stat-card"><div class="stat-val" id="sToday">0</div><div class="stat-lbl" id="lToday">Today</div></div>
+          <div class="stat-card"><div class="stat-val" id="sWeek">0</div><div class="stat-lbl" id="lWeek">This week</div></div>
+          <div class="stat-card"><div class="stat-val" id="sBday">0</div><div class="stat-lbl" id="lBday">Birthdays</div></div>
+        </div>
+        <div class="sec-lbl" id="upcomingLbl">Upcoming</div>
+        <div id="dashList"></div>
+      </div>
+
+      <div class="panel" id="panel-calendar">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px">
+          <button class="btn" onclick="changeMonth(-1)"><i class="ti ti-chevron-left" aria-hidden="true"></i></button>
+          <span style="font-weight:500" id="calTitle"></span>
+          <button class="btn" onclick="changeMonth(1)"><i class="ti ti-chevron-right" aria-hidden="true"></i></button>
+        </div>
+        <div class="cal-grid" id="calGrid"></div>
+        <div class="sec-lbl" id="calDayLbl" style="display:none"></div>
+        <div id="calDayEvts"></div>
+      </div>
+
+      <div class="panel" id="panel-events">
+        <div id="allList"></div>
+      </div>
+
+      <div class="panel" id="panel-add">
+        <div class="sec-lbl">Type</div>
+        <div class="type-pills">
+          <div class="tp sel" onclick="selType('meeting',this)"><i class="ti ti-users" aria-hidden="true"></i> Meeting</div>
+          <div class="tp" onclick="selType('plan',this)"><i class="ti ti-map" aria-hidden="true"></i> Plan</div>
+          <div class="tp" onclick="selType('birthday',this)"><i class="ti ti-gift" aria-hidden="true"></i> Birthday</div>
+          <div class="tp" onclick="selType('note',this)"><i class="ti ti-notes" aria-hidden="true"></i> Note</div>
+          <div class="tp" onclick="selType('reminder',this)"><i class="ti ti-bell" aria-hidden="true"></i> Reminder</div>
+        </div>
+        <div class="form-grid">
+          <div class="fg full"><label>Title</label><input type="text" id="f-title" placeholder="e.g. Team standup, Mom's birthday…"></div>
+          <div class="fg full"><label>Caption / subtitle</label><input type="text" id="f-caption" placeholder="A short description shown under the title"></div>
+          <div class="fg"><label>Date</label><input type="date" id="f-date"></div>
+          <div class="fg"><label>Time (optional)</label><input type="time" id="f-time"></div>
+          <div class="fg"><label>Location / link</label><input type="text" id="f-loc" placeholder="Room 3 or zoom.us/…"></div>
+          <div class="fg"><label>Person / attendees</label><input type="text" id="f-who" placeholder="Names or emails"></div>
+          <div class="fg full"><label>Notes & details</label><textarea id="f-notes" placeholder="Agenda, gift ideas, anything to remember…"></textarea></div>
+          <div class="fg full"><label style="display:flex;align-items:center;gap:8px"><input type="checkbox" id="f-notif" checked style="width:auto"> Enable 24-hour reminder</label></div>
+        </div>
+        <div class="form-actions">
+          <button class="btn" onclick="clearForm()">Clear</button>
+          <button class="btn primary" onclick="saveEvent()"><i class="ti ti-check" aria-hidden="true"></i> Save event</button>
+        </div>
+        <div class="toast" id="toast"><i class="ti ti-check" aria-hidden="true"></i><span id="toastMsg"></span></div>
+      </div>
+
+      <div class="panel" id="panel-style">
+        <div class="style-panel">
+          <div class="srow">
+            <label>Font family</label>
+            <div class="ctrl">
+              <select id="fontFamily" onchange="applyStyle()">
+                <option value="var(--font-sans)">Default (sans)</option>
+                <option value="var(--font-serif)">Serif</option>
+                <option value="var(--font-mono)">Monospace</option>
+                <option value="Georgia,serif">Georgia</option>
+                <option value="'Courier New',monospace">Courier New</option>
+                <option value="Verdana,sans-serif">Verdana</option>
+                <option value="Tahoma,sans-serif">Tahoma</option>
+                <option value="Arial,sans-serif">Arial</option>
+              </select>
+            </div>
+          </div>
+          <div class="srow">
+            <label>Font size <span style="color:var(--color-text-tertiary);font-weight:400">(applies everywhere)</span></label>
+            <div class="ctrl">
+              <input type="range" id="fontSize" min="11" max="100" value="13" step="1" style="width:120px" oninput="onFontSize(this.value)">
+              <span id="fontSizeVal" style="color:var(--color-text-secondary);min-width:38px;font-weight:500">13px</span>
+            </div>
+          </div>
+          <div class="srow">
+            <label>Font style</label>
+            <div class="ctrl">
+              <button class="btn" id="btnBold" onclick="toggleSty('bold')" style="padding:4px 10px;font-weight:500">B</button>
+              <button class="btn" id="btnItalic" onclick="toggleSty('italic')" style="padding:4px 10px;font-style:italic">I</button>
+              <button class="btn" id="btnUnder" onclick="toggleSty('underline')" style="padding:4px 10px;text-decoration:underline">U</button>
+            </div>
+          </div>
+          <div class="srow">
+            <label>Title colour</label>
+            <div class="ctrl">
+              <div class="swatch active" style="background:#2C2C2A" onclick="selColor('title',this,'#2C2C2A')"></div>
+              <div class="swatch" style="background:#185FA5" onclick="selColor('title',this,'#185FA5')"></div>
+              <div class="swatch" style="background:#3B6D11" onclick="selColor('title',this,'#3B6D11')"></div>
+              <div class="swatch" style="background:#993556" onclick="selColor('title',this,'#993556')"></div>
+              <div class="swatch" style="background:#534AB7" onclick="selColor('title',this,'#534AB7')"></div>
+              <div class="swatch" style="background:#993C1D" onclick="selColor('title',this,'#993C1D')"></div>
+              <div class="swatch" style="background:#854F0B" onclick="selColor('title',this,'#854F0B')"></div>
+              <div class="swatch" style="background:#0F6E56" onclick="selColor('title',this,'#0F6E56')"></div>
+              <div class="swatch" style="background:#A32D2D" onclick="selColor('title',this,'#A32D2D')"></div>
+            </div>
+          </div>
+          <div class="srow">
+            <label>Caption colour</label>
+            <div class="ctrl">
+              <div class="swatch active" style="background:#5F5E5A" onclick="selColor('caption',this,'#5F5E5A')"></div>
+              <div class="swatch" style="background:#378ADD" onclick="selColor('caption',this,'#378ADD')"></div>
+              <div class="swatch" style="background:#639922" onclick="selColor('caption',this,'#639922')"></div>
+              <div class="swatch" style="background:#D4537E" onclick="selColor('caption',this,'#D4537E')"></div>
+              <div class="swatch" style="background:#7F77DD" onclick="selColor('caption',this,'#7F77DD')"></div>
+              <div class="swatch" style="background:#D85A30" onclick="selColor('caption',this,'#D85A30')"></div>
+              <div class="swatch" style="background:#BA7517" onclick="selColor('caption',this,'#BA7517')"></div>
+              <div class="swatch" style="background:#1D9E75" onclick="selColor('caption',this,'#1D9E75')"></div>
+              <div class="swatch" style="background:#E24B4A" onclick="selColor('caption',this,'#E24B4A')"></div>
+            </div>
+          </div>
+          <div class="srow">
+            <label>Meta colour</label>
+            <div class="ctrl">
+              <div class="swatch active" style="background:#888780" onclick="selColor('meta',this,'#888780')"></div>
+              <div class="swatch" style="background:#185FA5" onclick="selColor('meta',this,'#185FA5')"></div>
+              <div class="swatch" style="background:#3B6D11" onclick="selColor('meta',this,'#3B6D11')"></div>
+              <div class="swatch" style="background:#534AB7" onclick="selColor('meta',this,'#534AB7')"></div>
+              <div class="swatch" style="background:#854F0B" onclick="selColor('meta',this,'#854F0B')"></div>
+              <div class="swatch" style="background:#993556" onclick="selColor('meta',this,'#993556')"></div>
+            </div>
+          </div>
+          <div class="srow">
+            <label>Caption style</label>
+            <div class="ctrl">
+              <select id="captionStyle" onchange="applyStyle()">
+                <option value="normal">Normal</option>
+                <option value="italic">Italic</option>
+                <option value="oblique">Oblique</option>
+              </select>
+            </div>
+          </div>
+          <div class="srow">
+            <label>Caption size</label>
+            <div class="ctrl">
+              <input type="range" id="captionSize" min="11" max="100" value="12" step="1" style="width:120px" oninput="document.getElementById('captionSizeVal').textContent=this.value+'px';applyStyle()">
+              <span id="captionSizeVal" style="color:var(--color-text-secondary);min-width:38px;font-weight:500">12px</span>
+            </div>
+          </div>
+        </div>
+        <div class="sec-lbl">Live preview</div>
+        <div class="preview-box" id="previewBox">
+          <span class="badge meeting" id="prevBadge"><i class="ti ti-users" aria-hidden="true"></i> Meeting</span>
+          <div id="prevTitle" style="font-weight:500;margin-bottom:4px">Q3 strategy review</div>
+          <div id="prevCaption" style="margin-bottom:6px">Review KPIs and set targets for next quarter</div>
+          <div id="prevMeta" style="display:flex;gap:10px;flex-wrap:wrap">
+            <span><i class="ti ti-calendar" aria-hidden="true"></i> Today, 10:00</span>
+            <span><i class="ti ti-map-pin" aria-hidden="true"></i> Conf Room B</span>
+            <span><i class="ti ti-user" aria-hidden="true"></i> Team</span>
+          </div>
+        </div>
+        <div style="display:flex;gap:8px;margin-top:12px;justify-content:flex-end">
+          <button class="btn" onclick="resetStyle()"><i class="ti ti-refresh" aria-hidden="true"></i> Reset</button>
+          <button class="btn primary" onclick="applyToAll()"><i class="ti ti-check" aria-hidden="true"></i> Apply to all</button>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<script>
+const typeIcons={meeting:'ti-users',plan:'ti-map',birthday:'ti-gift',note:'ti-notes',reminder:'ti-bell'};
+const typeLabels={meeting:'Meeting',plan:'Plan',birthday:'Birthday',note:'Note',reminder:'Reminder'};
+const dotColors={meeting:'#185FA5',plan:'#3B6D11',birthday:'#D4537E',note:'#534AB7',reminder:'#BA7517'};
+let events=[];
+try{events=JSON.parse(localStorage.getItem('plannerV3')||'[]');}catch(e){}
+let selType_='meeting',filterType=null,calYear,calMonth;
+const today=new Date();
+calYear=today.getFullYear();calMonth=today.getMonth();
+let ST={fontFamily:'var(--font-sans)',fontSize:13,bold:false,italic:false,underline:false,titleColor:'#2C2C2A',captionColor:'#5F5E5A',metaColor:'#888780',captionStyle:'normal',captionSize:12};
+function saveData(){try{localStorage.setItem('plannerV3',JSON.stringify(events));}catch(e){}}
+function applyGlobalFont(){
+  const fs=ST.fontSize+'px',ff=ST.fontFamily;
+  document.querySelectorAll('.nav-item span,.nav-section,.sidebar-logo h1,.sidebar-logo p,.tog-row span').forEach(el=>{el.style.fontSize=fs;el.style.fontFamily=ff;});
+  document.querySelectorAll('.topbar-title,.sec-lbl,.stat-lbl,.banner span,.btn,.tp,.badge,.cal-head,.day-num,.form-grid label,.form-grid input,.form-grid select,.form-grid textarea').forEach(el=>{el.style.fontSize=fs;el.style.fontFamily=ff;});
+}
+function onFontSize(v){document.getElementById('fontSizeVal').textContent=Math.round(v)+'px';ST.fontSize=parseInt(v);applyStyle();}
+function applyStyle(){
+  ST.fontFamily=document.getElementById('fontFamily').value;
+  ST.captionStyle=document.getElementById('captionStyle').value;
+  ST.captionSize=parseInt(document.getElementById('captionSize').value);
+  applyGlobalFont();updatePreview();
+}
+function updatePreview(){
+  const fw=ST.bold?'500':'400',fi=ST.italic?'italic':'normal',td=ST.underline?'underline':'none',fs=ST.fontSize+'px',cs=ST.captionSize+'px',ff=ST.fontFamily;
+  document.getElementById('prevTitle').style.cssText=`font-weight:${fw};font-style:${fi};text-decoration:${td};font-family:${ff};font-size:${fs};color:${ST.titleColor};margin-bottom:4px`;
+  document.getElementById('prevCaption').style.cssText=`font-style:${ST.captionStyle};font-family:${ff};font-size:${cs};color:${ST.captionColor};margin-bottom:6px`;
+  document.getElementById('prevMeta').style.cssText=`display:flex;gap:10px;flex-wrap:wrap;font-family:${ff};font-size:${fs};color:${ST.metaColor}`;
+  document.getElementById('prevBadge').style.fontSize=fs;
+}
+function toggleSty(t){ST[t]=!ST[t];const id={bold:'btnBold',italic:'btnItalic',underline:'btnUnder'}[t];document.getElementById(id).style.background=ST[t]?'var(--color-background-secondary)':'';updatePreview();}
+function selColor(target,el,color){el.closest('.ctrl').querySelectorAll('.swatch').forEach(s=>s.classList.remove('active'));el.classList.add('active');if(target==='title')ST.titleColor=color;else if(target==='caption')ST.captionColor=color;else ST.metaColor=color;updatePreview();}
+function applyToAll(){try{localStorage.setItem('plannerStyleV3',JSON.stringify(ST));}catch(e){}applyGlobalFont();const a=document.querySelector('.panel.active');if(a&&a.id==='panel-dashboard')refreshDashboard();if(a&&a.id==='panel-events')renderAllEvents();showToast('Style applied everywhere!');}
+function resetStyle(){ST={fontFamily:'var(--font-sans)',fontSize:13,bold:false,italic:false,underline:false,titleColor:'#2C2C2A',captionColor:'#5F5E5A',metaColor:'#888780',captionStyle:'normal',captionSize:12};document.getElementById('fontFamily').value='var(--font-sans)';document.getElementById('fontSize').value=13;document.getElementById('fontSizeVal').textContent='13px';document.getElementById('captionStyle').value='normal';document.getElementById('captionSize').value=12;document.getElementById('captionSizeVal').textContent='12px';['Bold','Italic','Underline'].forEach(k=>document.getElementById('btn'+k).style.background='');document.querySelectorAll('#panel-style .swatch').forEach((s,i)=>{if([0,9,18].includes(i))s.classList.add('active');else s.classList.remove('active');});applyGlobalFont();updatePreview();showToast('Reset to defaults');}
+function getTitleStyle(){return `font-weight:${ST.bold?'500':'400'};font-style:${ST.italic?'italic':'normal'};text-decoration:${ST.underline?'underline':'none'};font-family:${ST.fontFamily};font-size:${ST.fontSize}px;color:${ST.titleColor}`;}
+function getCaptionStyle(){return `font-style:${ST.captionStyle};font-family:${ST.fontFamily};font-size:${ST.captionSize}px;color:${ST.captionColor}`;}
+function getMetaStyle(){return `font-family:${ST.fontFamily};font-size:${Math.max(11,ST.fontSize-2)}px;color:${ST.metaColor};display:flex;align-items:center;gap:3px`;}
+function showPanel(id,el){
+  document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));
+  document.getElementById('panel-'+id).classList.add('active');
+  document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
+  if(el)el.classList.add('active');
+  const titles={dashboard:'Dashboard',calendar:'Calendar',events:'All events',add:'Add new event',style:'Style & fonts'};
+  document.getElementById('panelTitle').textContent=titles[id]||'';
+  if(id==='dashboard')refreshDashboard();
+  if(id==='events'){filterType=null;renderAllEvents();}
+  if(id==='calendar')renderCalendar();
+  if(id==='add')setDateDef();
+  if(id==='style')updatePreview();
+}
+function setDateDef(){document.getElementById('f-date').value=today.toISOString().slice(0,10);}
+function selType(t,el){selType_=t;document.querySelectorAll('.tp').forEach(p=>p.classList.remove('sel'));el.classList.add('sel');}
+function saveEvent(){
+  const title=document.getElementById('f-title').value.trim(),date=document.getElementById('f-date').value;
+  if(!title||!date){showToast('Please enter a title and date');return;}
+  const ev={id:Date.now(),type:selType_,title,caption:document.getElementById('f-caption').value.trim(),date,time:document.getElementById('f-time').value,location:document.getElementById('f-loc').value.trim(),who:document.getElementById('f-who').value.trim(),notes:document.getElementById('f-notes').value.trim(),notif:document.getElementById('f-notif').checked,created:new Date().toISOString()};
+  events.push(ev);events.sort((a,b)=>a.date.localeCompare(b.date));saveData();scheduleNotif(ev);showToast('Event saved! 24h reminder set.');clearForm();
+}
+function clearForm(){['f-title','f-caption','f-loc','f-who','f-notes'].forEach(id=>document.getElementById(id).value='');document.getElementById('f-time').value='';setDateDef();document.getElementById('f-notif').checked=true;}
+function deleteEvent(id){events=events.filter(e=>e.id!==id);saveData();renderAllEvents();refreshDashboard();showToast('Deleted');}
+function scheduleNotif(ev){if(!ev.notif)return;const delay=new Date(ev.date+'T'+(ev.time||'09:00')).getTime()-86400000-Date.now();if(delay>0&&delay<2147483647)setTimeout(()=>{if('Notification' in window&&Notification.permission==='granted')new Notification('Reminder: '+ev.title,{body:'Tomorrow: '+ev.date});else showToast('Reminder: '+ev.title+' is tomorrow!');},delay);if('Notification' in window&&Notification.permission==='default')Notification.requestPermission();}
+function fmtDate(d){if(!d)return '';return new Date(d+'T12:00:00').toLocaleDateString('en-IN',{weekday:'short',month:'short',day:'numeric'});}
+function isToday_(d){return d===today.toISOString().slice(0,10);}
+function isThisWeek(d){const dt=new Date(d+'T12:00:00'),s=new Date(today);s.setDate(today.getDate()-today.getDay());const e=new Date(s);e.setDate(s.getDate()+6);return dt>=s&&dt<=e;}
+function eventCard(ev,compact){
+  const badge=`<span class="badge ${ev.type}" style="font-size:${Math.max(11,ST.fontSize-2)}px;font-family:${ST.fontFamily}"><i class="ti ${typeIcons[ev.type]}" aria-hidden="true"></i> ${typeLabels[ev.type]}</span>`;
+  const ndot=ev.notif?`<div class="notif-dot"></div>`:'';
+  const mi=[];
+  if(ev.date)mi.push(`<span style="${getMetaStyle()}"><i class="ti ti-calendar" aria-hidden="true"></i> ${fmtDate(ev.date)}${ev.time?' · '+ev.time:''}</span>`);
+  if(ev.location)mi.push(`<span style="${getMetaStyle()}"><i class="ti ti-map-pin" aria-hidden="true"></i> ${ev.location}</span>`);
+  if(ev.who)mi.push(`<span style="${getMetaStyle()}"><i class="ti ti-user" aria-hidden="true"></i> ${ev.who}</span>`);
+  const caption=ev.caption?`<div class="event-caption" style="${getCaptionStyle()}">${ev.caption}</div>`:'';
+  const notes=ev.notes?`<div style="font-size:${Math.max(11,ST.fontSize-3)}px;color:var(--color-text-tertiary);margin-top:4px;line-height:1.4;font-family:${ST.fontFamily}">${ev.notes}</div>`:'';
+  const actions=compact?'':`<div class="ev-actions"><button onclick="deleteEvent(${ev.id})" style="font-size:${Math.max(11,ST.fontSize-2)}px"><i class="ti ti-trash" aria-hidden="true"></i> Delete</button>${ev.notif?`<button style="font-size:${Math.max(11,ST.fontSize-2)}px"><i class="ti ti-bell" aria-hidden="true"></i> Reminder on</button>`:''}</div>`;
+  return `<div class="event-card">${ndot}${badge}<div style="${getTitleStyle()};margin-bottom:4px">${ev.title}</div>${caption}<div class="event-meta">${mi.join('')}</div>${notes}${actions}</div>`;
+}
+function refreshDashboard(){
+  const tStr=today.toISOString().slice(0,10),up=events.filter(e=>e.date>=tStr).slice(0,5);
+  document.getElementById('sTotal').textContent=events.length;
+  document.getElementById('sToday').textContent=events.filter(e=>isToday_(e.date)).length;
+  document.getElementById('sWeek').textContent=events.filter(e=>isThisWeek(e.date)).length;
+  document.getElementById('sBday').textContent=events.filter(e=>e.type==='birthday').length;
+  const nx=up[0];
+  document.getElementById('bannerText').textContent=nx?`Next: ${nx.title} on ${fmtDate(nx.date)}${nx.notif?' — 24h reminder set':''}`:'No upcoming events. Add one!';
+  document.getElementById('dashList').innerHTML=up.length?up.map(e=>eventCard(e,true)).join(''):`<div class="empty"><i class="ti ti-calendar-off" style="font-size:28px;display:block;margin-bottom:6px" aria-hidden="true"></i>No upcoming events</div>`;
+}
+function renderAllEvents(f){const filter=f||filterType,list=filter?events.filter(e=>e.type===filter):events;document.getElementById('allList').innerHTML=list.length?list.map(e=>eventCard(e,false)).join(''):`<div class="empty"><i class="ti ti-inbox" style="font-size:28px;display:block;margin-bottom:6px" aria-hidden="true"></i>No events${filter?' of this type':''}</div>`;}
+function filterEvents(type,el){filterType=type;showPanel('events',el);document.getElementById('panelTitle').textContent=typeLabels[type]+' events';renderAllEvents(type);}
+function renderCalendar(){
+  const months=['January','February','March','April','May','June','July','August','September','October','November','December'];
+  document.getElementById('calTitle').textContent=months[calMonth]+' '+calYear;
+  const g=document.getElementById('calGrid'),days=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+  let h=days.map(d=>`<div class="cal-head">${d}</div>`).join('');
+  const first=new Date(calYear,calMonth,1).getDay(),dim=new Date(calYear,calMonth+1,0).getDate(),dip=new Date(calYear,calMonth,0).getDate();
+  for(let i=0;i<first;i++)h+=`<div class="cal-cell other"><span class="day-num">${dip-first+i+1}</span></div>`;
+  for(let d=1;d<=dim;d++){const ds=calYear+'-'+String(calMonth+1).padStart(2,'0')+'-'+String(d).padStart(2,'0'),isT=ds===today.toISOString().slice(0,10),de=events.filter(e=>e.date===ds),dots=de.slice(0,3).map(e=>`<div class="dot" style="background:${dotColors[e.type]}"></div>`).join('');h+=`<div class="cal-cell${isT?' today':''}" onclick="showCalDay('${ds}')"><span class="day-num">${d}</span>${dots?`<div class="dot-row">${dots}</div>`:''}</div>`;}
+  const rem=(7-((first+dim)%7))%7;for(let i=1;i<=rem;i++)h+=`<div class="cal-cell other"><span class="day-num">${i}</span></div>`;
+  g.innerHTML=h;document.getElementById('calDayLbl').style.display='none';document.getElementById('calDayEvts').innerHTML='';
+}
+function showCalDay(ds){const de=events.filter(e=>e.date===ds),lbl=document.getElementById('calDayLbl');lbl.style.display='block';lbl.textContent='Events on '+fmtDate(ds);document.getElementById('calDayEvts').innerHTML=de.length?de.map(e=>eventCard(e,false)).join(''):`<div class="empty" style="padding:16px">No events on this day</div>`;}
+function changeMonth(d){calMonth+=d;if(calMonth>11){calMonth=0;calYear++;}if(calMonth<0){calMonth=11;calYear--;}renderCalendar();}
+function toggleNotif(){const t=document.getElementById('notifTog');if(!t.dataset.off){t.style.background='var(--color-border-secondary)';t.dataset.off='1';}else{t.style.background='#3B6D11';delete t.dataset.off;}showToast('24h reminders '+(t.dataset.off?'disabled':'enabled'));}
+function showToast(msg){const t=document.getElementById('toast');if(!t)return;document.getElementById('toastMsg').textContent=msg;t.style.display='flex';setTimeout(()=>t.style.display='none',3000);}
+const seed=[
+  {id:1,type:'meeting',title:'Q3 strategy review',caption:'Quarterly planning with the full team',date:today.toISOString().slice(0,10),time:'10:00',location:'Conf Room B',who:'Team + Manager',notes:'Review KPIs, set targets for next quarter',notif:true,created:new Date().toISOString()},
+  {id:2,type:'birthday',title:"Mom's birthday",caption:'Do not forget the cake!',date:new Date(today.getFullYear(),today.getMonth(),today.getDate()+3).toISOString().slice(0,10),time:'',location:'',who:'Mom',notes:'Order cake from Iyengar Bakery.',notif:true,created:new Date().toISOString()},
+  {id:3,type:'plan',title:'Weekend Coorg trip',caption:'Cabin stay near Abbey Falls',date:new Date(today.getFullYear(),today.getMonth(),today.getDate()+5).toISOString().slice(0,10),time:'06:00',location:'Coorg, Karnataka',who:'Rahul, Priya',notes:'Pack rain gear and book homestay.',notif:true,created:new Date().toISOString()},
+  {id:4,type:'reminder',title:'Pay electricity bill',caption:'BESCOM due by end of month',date:new Date(today.getFullYear(),today.getMonth(),today.getDate()+1).toISOString().slice(0,10),time:'09:00',location:'',who:'',notes:'',notif:true,created:new Date().toISOString()},
+  {id:5,type:'note',title:'App ideas to explore',caption:'Brainstorm from last Friday',date:today.toISOString().slice(0,10),time:'',location:'',who:'',notes:'1. AI meeting summarizer\n2. Local event finder\n3. Voice journal',notif:false,created:new Date().toISOString()},
+];
+if(!events.length){events=seed;saveData();}
+try{const s=JSON.parse(localStorage.getItem('plannerStyleV3')||'null');if(s){ST=s;document.getElementById('fontSize').value=ST.fontSize;document.getElementById('fontSizeVal').textContent=ST.fontSize+'px';document.getElementById('captionSize').value=ST.captionSize;document.getElementById('captionSizeVal').textContent=ST.captionSize+'px';document.getElementById('fontFamily').value=ST.fontFamily;document.getElementById('captionStyle').value=ST.captionStyle;}}catch(e){}
+events.forEach(scheduleNotif);
+applyGlobalFont();
+refreshDashboard();
+setDateDef();
+</script>
